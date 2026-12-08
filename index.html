@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dropi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 6v20m-8-8 8 8 8-8' fill='none' stroke='%2314B8A6' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M6 28v10a4 4 0 0 0 4 4h28a4 4 0 0 0 4-4V28' fill='none' stroke='%230F3B82' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0F3B82;--teal:#14B8A6;--coral:#FF7F6E;--amber:#FBBF24;--sky:#E8F4FB;
+  --bg:#F7FAFD;--surface:#FFFFFF;--soft:#EEF6FC;--ink:#0F3B82;--text:#22324F;--muted:#5A6A86;--line:#DCE7F2;
+  --primary:#0F3B82;--primary-ink:#FFFFFF;--danger:#D9533F;
+  --shadow:0 1px 2px rgba(15,59,130,.06),0 8px 24px rgba(15,59,130,.08);
+  --radius:16px;
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0B1730;--surface:#122449;--soft:#172D58;--ink:#E8F4FB;--text:#D5E1F2;--muted:#9AABC8;--line:#26416F;
+    --primary:#2C6BD6;--primary-ink:#FFFFFF;--danger:#FF8E7F;
+    --shadow:0 8px 24px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:'Lexend',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.55;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;right:-170px;top:-170px;width:440px;height:440px;border-radius:50%;background:var(--soft);z-index:-1}
+body::after{content:"";position:fixed;left:-130px;bottom:-130px;width:300px;height:300px;border-radius:50%;background:color-mix(in srgb,var(--amber) 15%,transparent);z-index:-1}
+button,input,select{font-family:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+[hidden]{display:none!important}
+
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:720px;margin:0 auto;padding:10px 20px;display:flex;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;border-radius:10px;padding:4px}
+.logo{width:38px;height:38px;flex:none}
+.word{font-size:27px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.word .o{display:inline-block;width:.6em;height:.6em;border:.15em solid currentColor;border-radius:50%;margin:0 .03em;vertical-align:-.02em;background:radial-gradient(circle closest-side,var(--teal) 0 62%,transparent 68%)}
+
+.wrap{width:100%;max-width:720px;margin:0 auto;padding:30px 20px 56px;flex:1}
+h1{font-size:clamp(28px,6vw,38px);line-height:1.15;color:var(--ink);margin:0;font-weight:700;letter-spacing:-.02em}
+h2{font-size:19px;line-height:1.3;color:var(--ink);font-weight:600;margin:0}
+.lead{color:var(--muted);margin:8px 0 26px;max-width:52ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:24px;display:flex;flex-direction:column;gap:22px}
+.step{display:flex;align-items:center;gap:12px}
+.num{width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;font-size:15px;display:grid;place-items:center;flex:none}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fields .full{grid-column:1/-1}
+@media (max-width:520px){.fields{grid-template-columns:1fr}.panel{padding:18px}}
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:var(--ink)}
+.field input,.field select{font-size:16px;font-weight:400;color:var(--text);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;min-height:46px}
+.field input:focus,.field select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 20%,transparent)}
+.field.bad input,.field.bad select{border-color:var(--danger)}
+.hint{font-size:13px;font-weight:400;color:var(--muted)}
+.field.bad .hint{color:var(--danger)}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:5px;border-radius:12px}
+.seg button{display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;color:var(--muted);font-size:15px;font-weight:600;padding:10px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(15,59,130,.15)}
+
+.drop{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:28px 16px;cursor:pointer;color:var(--muted);transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 6%,transparent)}
+.drop:focus-within{border-color:var(--teal)}
+.drop strong{color:var(--ink);font-weight:600}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop svg{color:var(--teal)}
+.picked{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.picked .meta{flex:1;min-width:0}
+.picked .meta div{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picked .meta small{color:var(--muted)}
+.picked svg{color:var(--teal);flex:none}
+
+.rec{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0}
+.mic{width:84px;height:84px;border-radius:50%;border:0;background:var(--coral);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px color-mix(in srgb,var(--coral) 40%,transparent)}
+.mic.on{animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--coral) 55%,transparent)}100%{box-shadow:0 0 0 22px transparent}}
+.timer{font-size:26px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+audio{width:100%}
+
+.name{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--muted)}
+.name code{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;color:var(--ink);font-weight:600;word-break:break-all;margin-top:2px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:16px;border-radius:10px;padding:13px 20px;cursor:pointer;border:1.5px solid transparent;line-height:1.2;text-decoration:none}
+.btn.primary{background:var(--primary);color:var(--primary-ink)}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.primary:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--teal)}
+.btn.sm{font-size:14px;padding:8px 12px}
+.btn.wide{width:100%}
+.bar{height:8px;border-radius:8px;background:var(--soft);overflow:hidden}
+.bar div{height:100%;width:0;background:var(--teal);transition:width .2s}
+.err{color:var(--danger);font-size:14.5px;margin:0}
+.err:empty{display:none}
+
+.done{text-align:center;align-items:center}
+.done .check{width:76px;height:76px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center}
+.done p{margin:0;color:var(--muted)}
+
+.credit{max-width:720px;width:100%;margin:0 auto;padding:22px 20px 30px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px}
+.credit .logo{width:22px;height:22px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="brand" href="./" aria-label="Dropi, accueil">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#14B8A6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14V8a4 4 0 0 1 4-4h6"/><path d="M34 4h6a4 4 0 0 1 4 4v6"/><path d="M44 34v6a4 4 0 0 1-4 4h-6"/><path d="M14 44H8a4 4 0 0 1-4-4v-6"/></g><rect x="11" y="26" width="26" height="12" rx="3" fill="#E8F4FB" stroke="#CFE3F2"/><path d="M11 29h8l2 3h6l2-3h8" fill="none" stroke="#0F3B82" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 10v13m-5-5 5 5 5-5" fill="none" stroke="#0F3B82" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="13" r="2.6" fill="#FBBF24"/></svg>
+    <span class="word">Dr<span class="o"></span>pi</span>
+  </a>
+</div></header>
+
+<main class="wrap">
+  <form id="form" class="form" novalidate>
+    <h1>Dépose ton travail</h1>
+    <p class="lead">Ton professeur le reçoit directement, rangé à ton nom. Ça marche depuis un téléphone comme depuis un ordinateur.</p>
+
+    <div class="panel">
+      <div class="step"><span class="num">1</span><h2>Qui es-tu ?</h2></div>
+      <div class="fields">
+        <label class="field full" id="f-classe">Ta classe
+          <select id="classe" required><option value="">Chargement des classes…</option></select>
+          <span class="hint" id="h-classe"></span>
+        </label>
+        <label class="field" id="f-nom">Nom
+          <input id="nom" autocomplete="family-name" autocapitalize="words" required>
+          <span class="hint" id="h-nom"></span>
+        </label>
+        <label class="field" id="f-prenom">Prénom
+          <input id="prenom" autocomplete="given-name" autocapitalize="words" required>
+          <span class="hint" id="h-prenom"></span>
+        </label>
+      </div>
+
+      <div class="step"><span class="num">2</span><h2>Ton travail</h2></div>
+      <div class="seg" role="group" aria-label="Type de dépôt">
+        <button type="button" id="m-file" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Un fichier</button>
+        <button type="button" id="m-voice" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>M'enregistrer</button>
+      </div>
+
+      <div id="p-file">
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept=".pdf,.doc,.docx,.odt,.mp4,.mov,.mp3,.m4a,.wav,.ogg,.webm">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+          <strong>Choisir un fichier</strong>
+          <span class="hint">ou le glisser ici · PDF, Word, LibreOffice, vidéo MP4, audio MP3 · 100 Mo maximum</span>
+        </label>
+      </div>
+
+      <div id="p-voice" hidden>
+        <div class="rec" id="rec-idle">
+          <button type="button" class="mic" id="mic" aria-label="Commencer l'enregistrement"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <div class="timer" id="timer" aria-live="polite">0:00</div>
+          <span class="hint" id="rec-hint">Appuie sur le micro pour commencer, puis à nouveau pour arrêter.</span>
+        </div>
+      </div>
+
+      <div class="picked" id="picked" hidden>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        <div class="meta"><div id="picked-name"></div><small id="picked-size"></small></div>
+        <button type="button" class="btn ghost sm" id="redo">Changer</button>
+      </div>
+      <audio id="listen" controls hidden></audio>
+      <p class="err" id="h-work" role="alert"></p>
+
+      <div class="step"><span class="num">3</span><h2>Envoyer</h2></div>
+      <div class="name">Ton fichier s'appellera<code id="preview">nom.prenom.classe</code></div>
+      <div class="bar" id="bar" hidden><div></div></div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn primary wide" id="send" type="submit">Envoyer à mon professeur</button>
+    </div>
+  </form>
+
+  <section class="panel done" id="done" hidden tabindex="-1">
+    <div class="check"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h1>C'est envoyé !</h1>
+    <p>Ton professeur a bien reçu</p>
+    <div class="name"><code id="sent-name"></code></div>
+    <button class="btn ghost" id="again" type="button">Déposer un autre travail</button>
+  </section>
+</main>
+
+<footer class="credit"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#14B8A6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14V8a4 4 0 0 1 4-4h6"/><path d="M34 4h6a4 4 0 0 1 4 4v6"/><path d="M44 34v6a4 4 0 0 1-4 4h-6"/><path d="M14 44H8a4 4 0 0 1-4-4v-6"/></g><path d="M24 10v15m-6-6 6 6 6-6" fill="none" stroke="#0F3B82" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>© Copyright Lucas Le Coadou - Professeur d’espagnol dans l’académie de Montpellier</span></footer>
+
+<script>
+/* À régler une seule fois : l'adresse de ton relais Cloudflare (voir README) */
+var RELAI = 'https://dropi.TON-COMPTE.workers.dev';
+
+var MAX = 100 * 1024 * 1024;
+var EXT = ['pdf','doc','docx','odt','mp4','mov','mp3','m4a','webm','ogg','wav'];
+var $ = function (id) { return document.getElementById(id); };
+var work = null, workExt = '', busy = false;
+
+/* Même nettoyage que le relais, pour l'aperçu du nom */
+function clean(s) {
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+}
+function preview() {
+  $('preview').textContent = [clean($('nom').value) || 'nom', clean($('prenom').value) || 'prenom', clean($('classe').value) || 'classe']
+    .join('.') + (workExt ? '.' + workExt : '');
+}
+function size(b) { return b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' Ko' : (b / 1048576).toFixed(1).replace('.', ',') + ' Mo'; }
+
+/* Classes : la liste vient du relais ; ?classe=4e%20B la présélectionne */
+function loadClasses() {
+  var sel = $('classe'), wanted = new URLSearchParams(location.search).get('classe');
+  if (RELAI.indexOf('TON-COMPTE') > -1) { sel.innerHTML = '<option value="">Dropi n’est pas encore réglé</option>'; return; }
+  fetch(RELAI + '/classes').then(function (r) { return r.json(); }).then(function (d) {
+    sel.innerHTML = '<option value="">Choisis ta classe</option>';
+    d.classes.forEach(function (c) { sel.add(new Option(c, c)); });
+    if (wanted && d.classes.indexOf(wanted) > -1) sel.value = wanted;
+    preview();
+  }).catch(function () {
+    sel.innerHTML = '<option value="">Impossible de charger les classes</option>';
+    hint('classe', 'Vérifie ta connexion internet puis recharge la page.');
+  });
+}
+
+function hint(id, msg) { $('h-' + id).textContent = msg || ''; var f = $('f-' + id); if (f) f.classList.toggle('bad', !!msg); }
+
+/* Choix du mode */
+function setMode(voice) {
+  if (busy || recorder) return;
+  $('m-file').setAttribute('aria-pressed', !voice); $('m-voice').setAttribute('aria-pressed', voice);
+  setWork(null);
+  $('p-file').hidden = voice; $('p-voice').hidden = !voice;
+}
+$('m-file').onclick = function () { setMode(false); };
+$('m-voice').onclick = function () { setMode(true); };
+if (!window.MediaRecorder || !navigator.mediaDevices) {
+  $('m-voice').disabled = true; $('m-voice').title = 'Ton navigateur ne permet pas d’enregistrer. Enregistre-toi avec ton téléphone puis dépose le fichier.';
+}
+
+function setWork(blob, ext, label) {
+  work = blob; workExt = blob ? ext : ''; hint('work');
+  var voice = $('m-voice').getAttribute('aria-pressed') === 'true';
+  $('picked').hidden = !blob;
+  $('p-file').hidden = !!blob || voice;
+  $('rec-idle').hidden = !!blob;
+  $('listen').hidden = !(blob && voice);
+  if ($('listen').src) { URL.revokeObjectURL($('listen').src); $('listen').removeAttribute('src'); }
+  if (blob) {
+    $('picked-name').textContent = label;
+    $('picked-size').textContent = size(blob.size);
+    if (voice) $('listen').src = URL.createObjectURL(blob);
+  } else { $('file').value = ''; $('timer').textContent = '0:00'; }
+  preview();
+}
+$('redo').onclick = function () { if (!busy) setWork(null); };
+
+/* Fichier : bouton ou glisser-déposer */
+function pickFile(f) {
+  if (!f) return;
+  var ext = (f.name.split('.').pop() || '').toLowerCase();
+  if (f.name.indexOf('.') < 0 || EXT.indexOf(ext) < 0) return hint('work', 'Ce type de fichier n’est pas accepté. Envoie un PDF, un document Word ou LibreOffice, une vidéo MP4 ou un audio MP3.');
+  if (f.size > MAX) return hint('work', 'Fichier trop lourd (' + size(f.size) + ', 100 Mo maximum). Pour une vidéo, filme en qualité réduite ou coupe-la.');
+  if (!f.size) return hint('work', 'Ce fichier est vide.');
+  setWork(f, ext, f.name);
+}
+$('file').onchange = function () { pickFile(this.files[0]); };
+['dragenter', 'dragover'].forEach(function (t) { $('drop').addEventListener(t, function (e) { e.preventDefault(); this.classList.add('over'); }); });
+['dragleave', 'drop'].forEach(function (t) { $('drop').addEventListener(t, function () { this.classList.remove('over'); }); });
+$('drop').addEventListener('drop', function (e) { e.preventDefault(); pickFile(e.dataTransfer.files[0]); });
+
+/* Enregistrement de la voix */
+var recorder = null, tick = null;
+$('mic').onclick = function () { recorder ? recorder.stop() : startRec(); };
+function startRec() {
+  hint('work');
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+    var mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].filter(function (m) { return MediaRecorder.isTypeSupported(m); })[0];
+    var chunks = [], t0 = Date.now();
+    recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    recorder.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+    recorder.onstop = function () {
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      clearInterval(tick);
+      var type = recorder.mimeType || mime || 'audio/webm';
+      var ext = /mp4|aac/.test(type) ? 'm4a' : /ogg/.test(type) ? 'ogg' : 'webm';
+      recorder = null; $('mic').classList.remove('on'); $('mic').setAttribute('aria-label', 'Commencer l’enregistrement');
+      $('rec-hint').textContent = 'Appuie sur le micro pour commencer, puis à nouveau pour arrêter.';
+      var blob = new Blob(chunks, { type: type.split(';')[0] });
+      if (!blob.size) return hint('work', 'L’enregistrement est vide. Réessaie.');
+      setWork(blob, ext, 'Enregistrement de ' + $('timer').textContent);
+    };
+    recorder.start(1000);
+    $('mic').classList.add('on'); $('mic').setAttribute('aria-label', 'Arrêter l’enregistrement');
+    $('rec-hint').textContent = 'Enregistrement en cours… Appuie à nouveau pour arrêter.';
+    tick = setInterval(function () {
+      var s = Math.floor((Date.now() - t0) / 1000);
+      $('timer').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    }, 250);
+  }).catch(function () {
+    hint('work', 'Le micro est bloqué. Autorise le micro pour ce site dans ton navigateur, puis réessaie.');
+  });
+}
+
+/* Envoi */
+['nom', 'prenom', 'classe'].forEach(function (id) { $(id).addEventListener('input', function () { hint(id); preview(); }); });
+$('form').onsubmit = function (e) {
+  e.preventDefault();
+  if (busy) return;
+  $('err').textContent = '';
+  var ok = true;
+  if (!$('classe').value) { hint('classe', 'Choisis ta classe.'); ok = false; }
+  if (!clean($('nom').value)) { hint('nom', 'Écris ton nom.'); ok = false; }
+  if (!clean($('prenom').value)) { hint('prenom', 'Écris ton prénom.'); ok = false; }
+  if (recorder) { hint('work', 'Arrête d’abord l’enregistrement.'); ok = false; }
+  else if (!work) { hint('work', $('m-voice').getAttribute('aria-pressed') === 'true' ? 'Enregistre-toi d’abord.' : 'Choisis ton fichier.'); ok = false; }
+  if (!ok) { var bad = document.querySelector('.bad input, .bad select'); if (bad) bad.focus(); return; }
+  setBusy(true);
+  send(1);
+};
+function setBusy(b) {
+  busy = b; $('send').disabled = b; $('send').textContent = b ? 'Envoi en cours…' : 'Envoyer à mon professeur';
+  $('bar').hidden = !b; $('bar').firstChild.style.width = '0';
+}
+function send(n) {
+  var x = new XMLHttpRequest();
+  x.open('POST', RELAI + '/depot');
+  x.setRequestHeader('Content-Type', work.type || 'application/octet-stream');
+  x.setRequestHeader('X-Dropi-Classe', encodeURIComponent($('classe').value));
+  x.setRequestHeader('X-Dropi-Nom', encodeURIComponent($('nom').value));
+  x.setRequestHeader('X-Dropi-Prenom', encodeURIComponent($('prenom').value));
+  x.setRequestHeader('X-Dropi-Ext', workExt);
+  x.setRequestHeader('X-Dropi-N', String(n));
+  x.upload.onprogress = function (e) { if (e.lengthComputable) $('bar').firstChild.style.width = (e.loaded / e.total * 100) + '%'; };
+  x.onload = function () {
+    var d = {}; try { d = JSON.parse(x.responseText); } catch (_) {}
+    if (x.status === 200) return finished(d.name);
+    if (x.status === 409 && n < 10) return send(n + 1); // déjà un dépôt à ce nom : on ajoute -2, -3…
+    fail(d.error || 'Le dépôt n’a pas abouti (' + x.status + ').');
+  };
+  x.onerror = function () { fail('Pas de connexion. Vérifie ton internet puis appuie à nouveau sur Envoyer.'); };
+  x.send(work);
+}
+function fail(msg) { setBusy(false); $('err').textContent = msg + ' Ton travail n’a pas été envoyé.'; }
+function finished(name) {
+  setBusy(false);
+  $('sent-name').textContent = name;
+  $('form').hidden = true; $('done').hidden = false; $('done').focus();
+}
+$('again').onclick = function () {
+  setWork(null);
+  $('done').hidden = true; $('form').hidden = false; window.scrollTo(0, 0);
+};
+window.addEventListener('beforeunload', function (e) { if (busy || recorder) { e.preventDefault(); e.returnValue = ''; } });
+
+loadClasses();
+preview();
+</script>
+</body>
+</html>
